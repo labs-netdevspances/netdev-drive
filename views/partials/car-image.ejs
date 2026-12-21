@@ -1,0 +1,8 @@
+<%# Real photo when we have one, otherwise the SVG illustration. %>
+<% if (car.photo) { %>
+  <img class="car-photo" src="<%= car.photo.src %>" width="<%= car.photo.width %>" height="<%= car.photo.height %>"
+       alt="<%= car.year %> <%= car.make %> <%= car.model %>"
+       loading="<%= typeof eager !== 'undefined' && eager ? 'eager' : 'lazy' %>" decoding="async">
+<% } else { %>
+  <%- include('car-art', { car, suffix: typeof suffix !== 'undefined' ? suffix : '' }) %>
+<% } %>

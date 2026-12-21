@@ -1,0 +1,42 @@
+<%
+  const shapes = {
+    sedan: {
+      body: 'M20 95 Q20 80 40 78 L95 75 L130 48 Q138 42 150 42 L215 42 Q228 42 238 52 L262 75 L290 80 Q305 83 305 97 L305 105 Q305 110 300 110 L25 110 Q20 110 20 105 Z',
+      windows: ['M138 52 L150 48 L185 48 L185 73 L113 73 Z', 'M193 48 L212 48 Q222 48 230 56 L247 73 L193 73 Z'],
+    },
+    suv: {
+      body: 'M18 98 Q18 72 38 70 L90 68 L112 34 Q116 28 126 28 L250 28 Q262 28 268 40 L282 68 L295 72 Q306 76 306 92 L306 106 Q306 112 300 112 L24 112 Q18 112 18 106 Z',
+      windows: ['M120 38 L126 35 L182 35 L182 64 L102 64 Z', 'M190 35 L247 35 Q255 35 259 43 L270 64 L190 64 Z'],
+    },
+    sports: {
+      body: 'M14 100 Q16 88 36 86 L100 80 L150 56 Q160 52 172 52 L215 52 Q232 52 248 64 L272 80 L298 86 Q310 90 308 102 L306 108 Q304 112 298 112 L22 112 Q14 112 14 106 Z',
+      windows: ['M142 66 L162 59 L192 59 L192 78 L122 80 Z', 'M200 59 L214 59 Q228 59 240 68 L250 78 L200 78 Z'],
+    },
+    van: {
+      body: 'M20 104 L20 50 Q20 30 40 30 L215 30 Q232 30 245 45 L280 75 L296 80 Q306 84 306 96 L306 106 Q306 112 300 112 L26 112 Q20 112 20 106 Z',
+      windows: ['M38 40 L108 40 L108 68 L38 68 Z', 'M116 40 L198 40 L198 68 L116 68 Z', 'M206 40 L222 40 Q232 40 240 50 L258 68 L206 68 Z'],
+    },
+  };
+  const s = shapes[car.shape] || shapes.sedan;
+  const gid = 'g-' + car.id + (typeof suffix !== 'undefined' ? suffix : '');
+%>
+<svg class="car-art" viewBox="0 0 320 140" role="img" aria-label="<%= car.make %> <%= car.model %> illustration">
+  <defs>
+    <linearGradient id="<%= gid %>" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".35"/>
+      <stop offset=".55" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".25"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="162" cy="124" rx="140" ry="8" fill="#000" opacity=".18"/>
+  <path d="<%= s.body %>" fill="<%= car.color %>"/>
+  <path d="<%= s.body %>" fill="url(#<%= gid %>)"/>
+  <% s.windows.forEach(function (w) { %><path d="<%= w %>" fill="#0f172a" opacity=".82"/><% }) %>
+  <rect x="290" y="88" width="12" height="6" rx="2" fill="#fde68a"/>
+  <rect x="22" y="88" width="9" height="6" rx="2" fill="#f87171"/>
+  <% [85, 240].forEach(function (cx) { %>
+    <circle cx="<%= cx %>" cy="110" r="20" fill="#111827"/>
+    <circle cx="<%= cx %>" cy="110" r="10" fill="#cbd5e1"/>
+    <circle cx="<%= cx %>" cy="110" r="3.5" fill="#475569"/>
+  <% }) %>
+</svg>

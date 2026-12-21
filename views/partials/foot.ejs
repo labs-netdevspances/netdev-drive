@@ -1,0 +1,33 @@
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <%- include('brand') %>
+        <p class="muted">A demo car rental app for learning to deploy Node.js on AWS.<br>
+          Part of <a href="https://netdevspaces.com" target="_blank" rel="noopener">netdevspaces.com</a>.</p>
+      </div>
+      <div>
+        <h4>Rent</h4>
+        <a href="/cars">All cars</a>
+        <a href="/cars?category=Electric">Electric</a>
+        <a href="/cars?category=SUV">SUVs</a>
+        <a href="/bookings">Manage booking</a>
+      </div>
+      <div>
+        <h4>Developers</h4>
+        <a href="/health">Health check</a>
+        <a href="/api">JSON API</a>
+        <a href="/system">System info</a>
+        <a href="/credits">Photo credits</a>
+      </div>
+    </div>
+    <div class="container served-by">
+      <span>© <%= year %> <%= appName %></span>
+      <span class="pill-mono" title="The server that rendered this page">
+        <span class="dot"></span> served by <strong><%= hostname %></strong> · v<%= appVersion %> · <%= nodeEnv %>
+      </span>
+    </div>
+  </footer>
+  <script src="/js/app.js" defer></script>
+</body>
+</html>

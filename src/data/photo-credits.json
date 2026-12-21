@@ -1,0 +1,122 @@
+{
+  "hyundai-sonata": {
+    "src": "/img/cars/hyundai-sonata.jpg",
+    "width": 1000,
+    "height": 423,
+    "author": "MercurySable99",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2024_Hyundai_Sonata_SEL,_front_right.jpg",
+    "title": "2024 Hyundai Sonata SEL, front right"
+  },
+  "toyota-rav4": {
+    "src": "/img/cars/toyota-rav4.jpg",
+    "width": 1000,
+    "height": 599,
+    "author": "Mr.choppers",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2024_Toyota_RAV4_Prime_XSE_Premium_in_Silver_Sky_with_Midnight_Black_roof,_front_left.jpg",
+    "title": "2024 Toyota RAV4 Prime XSE Premium in Silver Sky with Midnight Black roof, front left"
+  },
+  "jeep-grand-cherokee": {
+    "src": "/img/cars/jeep-grand-cherokee.jpg",
+    "width": 1000,
+    "height": 613,
+    "author": "Elise240SX",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2022_Jeep_Grand_Cherokee_Summit_Reserve_4x4_in_Bright_White,_Front_Left,_01-16-2022.jpg",
+    "title": "2022 Jeep Grand Cherokee Summit Reserve 4x4 in Bright White, Front Left, 01-16-2022"
+  },
+  "bmw-5-series": {
+    "src": "/img/cars/bmw-5-series.jpg",
+    "width": 1000,
+    "height": 512,
+    "author": "Alexander-93",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:BMW_G60_520i_1X7A2443.jpg",
+    "title": "BMW G60 520i 1X7A2443"
+  },
+  "ford-mustang": {
+    "src": "/img/cars/ford-mustang.jpg",
+    "width": 1000,
+    "height": 458,
+    "author": "WMrapids",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Seventh_generation_2024_Ford_Mustang_(cropped).jpg",
+    "title": "Seventh generation 2024 Ford Mustang (cropped)"
+  },
+  "porsche-911": {
+    "src": "/img/cars/porsche-911.jpg",
+    "width": 1000,
+    "height": 668,
+    "author": "Alexander Migl",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2025_Porsche_992_Carrera_convertible_DSC_7026.jpg",
+    "title": "2025 Porsche 992 Carrera convertible DSC 7026"
+  },
+  "chrysler-pacifica": {
+    "src": "/img/cars/chrysler-pacifica.jpg",
+    "width": 1000,
+    "height": 616,
+    "author": "Mr.choppers",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2020_Chrysler_Pacifica_Touring-L_in_Bright_White,_front_left.jpg",
+    "title": "2020 Chrysler Pacifica Touring-L in Bright White, front left"
+  },
+  "mercedes-gle": {
+    "src": "/img/cars/mercedes-gle.jpg",
+    "width": 1000,
+    "height": 548,
+    "author": "© M 93",
+    "license": "CC BY-SA 3.0 de",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Mercedes-Benz_GLE_350_d_4MATIC_AMG_Line_(V_167)_%E2%80%93_f_18042021.jpg",
+    "title": "Mercedes-Benz GLE 350 d 4MATIC AMG Line (V 167) – f 18042021"
+  },
+  "toyota-corolla": {
+    "src": "/img/cars/toyota-corolla.jpg",
+    "width": 1000,
+    "height": 493,
+    "author": "EurovisionNim",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2018_Toyota_Corolla_(MZEA12R)_Ascent_Sport_hatchback_(2018-11-02)_01.jpg",
+    "title": "2018 Toyota Corolla (MZEA12R) Ascent Sport hatchback (2018-11-02) 01"
+  },
+  "honda-civic": {
+    "src": "/img/cars/honda-civic.jpg",
+    "width": 1000,
+    "height": 522,
+    "author": "Elise240SX",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2022_Honda_Civic_Touring_in_Lunar_Silver_Metallic,_Front_Left,_05-10-2022.jpg",
+    "title": "2022 Honda Civic Touring in Lunar Silver Metallic, Front Left, 05-10-2022"
+  },
+  "tesla-model-3": {
+    "src": "/img/cars/tesla-model-3.jpg",
+    "width": 1000,
+    "height": 666,
+    "author": "Alexander-93",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Tesla_Model_3_(2023)_Autofr%C3%BChling_Ulm_IMG_9282.jpg",
+    "title": "Tesla Model 3 (2023) Autofrühling Ulm IMG 9282"
+  },
+  "hyundai-ioniq-5": {
+    "src": "/img/cars/hyundai-ioniq-5.jpg",
+    "width": 1000,
+    "height": 512,
+    "author": "© M 93",
+    "license": "CC BY-SA 3.0 de",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Hyundai_Ioniq_5_AWD_Techniq-Paket_%E2%80%93_f_31122024.jpg",
+    "title": "Hyundai Ioniq 5 AWD Techniq-Paket – f 31122024"
+  }
+}

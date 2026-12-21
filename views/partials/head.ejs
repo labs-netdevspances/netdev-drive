@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= typeof title !== 'undefined' ? title + ' · ' : '' %><%= appName %></title>
+  <meta name="description" content="<%= appName %> – rent a car in minutes. A demo app from netdevspaces.com.">
+  <meta name="theme-color" content="#0b1020">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="/css/styles.css">
+  <script>document.documentElement.classList.replace('no-js', 'js');</script>
+</head>
+<body>
+  <header class="site-header" data-header>
+    <div class="container nav">
+      <%- include('brand') %>
+<%
+  const links = [
+    { href: '/cars', label: 'Browse cars', active: currentPath.startsWith('/cars'),
+      icon: '<path d="M5 12.5l1.7-4.4A2 2 0 0 1 8.6 6.8h6.8a2 2 0 0 1 1.9 1.3l1.7 4.4"/><rect x="3.5" y="12.5" width="17" height="5.5" rx="1.6"/><path d="M6.5 18v1.7M17.5 18v1.7M7.5 15.2h.01M16.5 15.2h.01"/>' },
+    { href: '/bookings', label: 'My booking', active: currentPath.startsWith('/bookings'),
+      icon: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4M9 14.5l2 2 4-4"/>' },
+    { href: '/system', label: 'System', active: currentPath === '/system',
+      icon: '<rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/><path d="M8 7h.01M8 17h.01"/>' },
+  ];
+%>
+      <nav class="nav-links" id="site-nav" aria-label="Main">
+        <% links.forEach(function (l) { %>
+          <a href="<%= l.href %>"<%- l.active ? ' class="active" aria-current="page"' : '' %>>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><%- l.icon %></svg><span><%= l.label %></span>
+          </a>
+        <% }) %>
+        <a href="/cars" class="btn btn-primary nav-cta-mobile">Book a car</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="/cars" class="btn btn-sm btn-primary nav-cta">Book now <span aria-hidden="true">→</span></a>
+        <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Open menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main>

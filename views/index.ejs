@@ -1,0 +1,97 @@
+<%- include('partials/head') %>
+
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow">New · Electric fleet now in 8 cities</span>
+      <h1>Find the right car.<br><span class="grad">Hit the road in minutes.</span></h1>
+      <p class="lead">From frugal hybrids to weekend sports cars. Transparent pricing, free cancellation, and no paperwork at the counter.</p>
+      <form class="search-card" action="/cars" method="get" data-date-range>
+        <label class="field">
+          <span>Pick-up location</span>
+          <select name="location">
+            <% locations.forEach(function (l) { %><option value="<%= l.id %>"><%= l.name %></option><% }) %>
+          </select>
+        </label>
+        <label class="field">
+          <span>Pick-up date</span>
+          <input type="date" name="pickup" value="<%= defaults.pickup %>" required>
+        </label>
+        <label class="field">
+          <span>Return date</span>
+          <input type="date" name="dropoff" value="<%= defaults.dropoff %>" required>
+        </label>
+        <button class="btn btn-primary btn-lg" type="submit">Search cars</button>
+      </form>
+      <ul class="hero-stats">
+        <li><strong>12</strong> models</li>
+        <li><strong>8</strong> locations</li>
+        <li><strong>4.7★</strong> average rating</li>
+      </ul>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="hero-glow"></div>
+      <% if (featured[0].photo) { %>
+        <figure class="hero-photo">
+          <%- include('partials/car-image', { car: featured[0], eager: true }) %>
+          <figcaption><strong><%= featured[0].make %> <%= featured[0].model %></strong><span>from <%= money(featured[0].dailyRate) %>/day</span></figcaption>
+        </figure>
+      <% } else { %>
+        <%- include('partials/car-art', { car: featured[0], suffix: '-hero' }) %>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow dark">Top rated</span>
+        <h2>Popular this week</h2>
+      </div>
+      <a href="/cars" class="btn btn-ghost">View all cars →</a>
+    </div>
+    <div class="car-grid">
+      <% featured.forEach(function (car) { %><%- include('partials/car-card', { car }) %><% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow dark">Categories</span>
+        <h2>Something for every trip</h2>
+      </div>
+    </div>
+    <div class="category-grid">
+      <% categories.forEach(function (c) { %>
+        <a class="category-card" href="/cars?category=<%= encodeURIComponent(c.name) %>" style="--tint: <%= c.sample.color %>">
+          <div class="category-media"><%- include('partials/car-image', { car: c.sample, suffix: '-cat' }) %></div>
+          <strong><%= c.name %></strong>
+          <span class="muted small"><%= c.count %> model<%= c.count === 1 ? '' : 's' %> · from <%= money(c.from) %>/day</span>
+        </a>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head center">
+      <div>
+        <span class="eyebrow dark">How it works</span>
+        <h2>Three steps to the open road</h2>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step"><span class="step-num">1</span><h3>Search</h3><p>Pick a location and your dates to see what’s free.</p></div>
+      <div class="step"><span class="step-num">2</span><h3>Choose</h3><p>Compare cars, add extras and see the full price, tax included.</p></div>
+      <div class="step"><span class="step-num">3</span><h3>Drive</h3><p>Get a booking reference instantly. Cancel for free until the day before pick-up.</p></div>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/foot') %>

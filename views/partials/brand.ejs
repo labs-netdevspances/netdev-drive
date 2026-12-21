@@ -1,0 +1,8 @@
+<%
+  const parts = appName.trim().split(' ');
+  const last = parts.length > 1 ? parts.pop() : '';
+%>
+<a class="brand" href="/" aria-label="<%= appName %> home">
+  <img class="brand-mark" src="/img/favicon.svg" alt="" width="36" height="36">
+  <span class="brand-word"><%= parts.join(' ') %><% if (last) { %> <span class="brand-accent"><%= last %></span><% } %></span>
+</a>

@@ -1,0 +1,123 @@
+<%- include('partials/head') %>
+
+<section class="section tight">
+  <div class="container">
+    <nav class="crumbs"><a href="/cars">Cars</a> / <a href="/cars?category=<%= encodeURIComponent(car.category) %>"><%= car.category %></a> / <span><%= car.make %> <%= car.model %></span></nav>
+
+    <div class="detail">
+      <div class="detail-main">
+        <figure class="detail-media<%= car.photo ? ' has-photo' : '' %>" style="--tint: <%= car.color %>">
+          <%- include('partials/car-image', { car, suffix: '-detail', eager: true }) %>
+          <% if (car.photo) { %>
+            <figcaption>Photo: <%= car.photo.author %> · <a href="<%= car.photo.source %>" target="_blank" rel="noopener"><%= car.photo.license %></a></figcaption>
+          <% } %>
+        </figure>
+        <div class="detail-title">
+          <div>
+            <span class="badge"><%= car.category %></span>
+            <h1><%= car.make %> <%= car.model %> <span class="muted year"><%= car.year %></span></h1>
+            <p class="rating">★ <%= car.rating.toFixed(1) %> <span class="muted">· <%= car.reviews %> reviews</span></p>
+          </div>
+          <div class="price-tag"><span class="price"><%= money(car.dailyRate) %></span><span class="muted">/day</span></div>
+        </div>
+        <p class="lead-dark"><%= car.description %></p>
+
+        <div class="spec-grid">
+          <div><span class="muted small">Seats</span><strong><%= car.seats %></strong></div>
+          <div><span class="muted small">Doors</span><strong><%= car.doors %></strong></div>
+          <div><span class="muted small">Bags</span><strong><%= car.bags %></strong></div>
+          <div><span class="muted small">Gearbox</span><strong><%= car.transmission %></strong></div>
+          <div><span class="muted small">Fuel</span><strong><%= car.fuel %></strong></div>
+          <div><span class="muted small">Efficiency</span><strong><%= car.efficiency %></strong></div>
+        </div>
+
+        <h3>Features</h3>
+        <ul class="feature-list">
+          <% car.features.forEach(function (f) { %><li><%= f %></li><% }) %>
+        </ul>
+
+        <% if (upcoming.length) { %>
+          <h3>Already booked</h3>
+          <ul class="booked-list">
+            <% upcoming.forEach(function (b) { %><li><%= formatDate(b.pickup) %> → <%= formatDate(b.dropoff) %></li><% }) %>
+          </ul>
+        <% } %>
+      </div>
+
+      <aside class="detail-side">
+        <form class="card booking-card" method="post" action="/bookings" data-date-range data-quote
+              data-rate="<%= car.dailyRate %>" data-tax="<%= quote ? quote.taxRate : 0.1 %>" novalidate>
+          <input type="hidden" name="carId" value="<%= car.id %>">
+          <h2>Book this car</h2>
+
+          <% if (Object.keys(errors).length) { %>
+            <div class="alert alert-error" role="alert">Please fix the highlighted fields.</div>
+          <% } %>
+
+          <label class="field <%= errors.location ? 'has-error' : '' %>">
+            <span>Pick-up location</span>
+            <select name="location" required>
+              <% locations.forEach(function (l) { %><option value="<%= l.id %>" <%= l.id === values.location ? 'selected' : '' %>><%= l.name %></option><% }) %>
+            </select>
+            <% if (errors.location) { %><small class="error-text"><%= errors.location %></small><% } %>
+          </label>
+
+          <div class="field-row <%= errors.dates ? 'has-error' : '' %>">
+            <label class="field"><span>Pick-up</span><input type="date" name="pickup" value="<%= values.pickup %>" required></label>
+            <label class="field"><span>Return</span><input type="date" name="dropoff" value="<%= values.dropoff %>" required></label>
+          </div>
+          <% if (errors.dates || dates.error) { %><small class="error-text block"><%= errors.dates || dates.error %></small><% } %>
+          <% if (!errors.dates && available === false) { %><div class="alert alert-warn">This car is booked for some of those dates. Try other dates.</div><% } %>
+          <% if (!errors.dates && available === true) { %><div class="alert alert-ok">Good news, it’s available for your dates.</div><% } %>
+
+          <fieldset class="extras">
+            <legend>Extras</legend>
+            <% extras.forEach(function (e) { %>
+              <label class="extra">
+                <input type="checkbox" name="extras" value="<%= e.id %>" data-per-day="<%= e.perDay %>" <%= values.extras.includes(e.id) ? 'checked' : '' %>>
+                <span><strong><%= e.label %></strong><small class="muted"><%= e.description %></small></span>
+                <span class="muted small">+<%= money(e.perDay) %>/day</span>
+              </label>
+            <% }) %>
+          </fieldset>
+
+          <fieldset>
+            <legend>Your details</legend>
+            <label class="field <%= errors.name ? 'has-error' : '' %>">
+              <span>Full name</span>
+              <input name="name" value="<%= values.name || '' %>" autocomplete="name" required>
+              <% if (errors.name) { %><small class="error-text"><%= errors.name %></small><% } %>
+            </label>
+            <label class="field <%= errors.email ? 'has-error' : '' %>">
+              <span>Email</span>
+              <input type="email" name="email" value="<%= values.email || '' %>" autocomplete="email" required>
+              <% if (errors.email) { %><small class="error-text"><%= errors.email %></small><% } %>
+            </label>
+            <label class="field">
+              <span>Phone <span class="muted">(optional)</span></span>
+              <input type="tel" name="phone" value="<%= values.phone || '' %>" autocomplete="tel">
+            </label>
+          </fieldset>
+
+          <dl class="summary" data-summary>
+            <div><dt><span data-days><%= quote ? quote.days : '–' %></span> day(s) × <%= money(car.dailyRate) %></dt><dd data-base><%= quote ? money(quote.base) : '–' %></dd></div>
+            <div><dt>Extras</dt><dd data-extras><%= quote ? money(quote.extrasTotal) : '–' %></dd></div>
+            <div><dt>Tax (<%= Math.round((quote ? quote.taxRate : 0.1) * 100) %>%)</dt><dd data-taxamt><%= quote ? money(quote.tax) : '–' %></dd></div>
+            <div class="total"><dt>Total</dt><dd data-total><%= quote ? money(quote.total) : '–' %></dd></div>
+          </dl>
+          <button class="btn btn-primary btn-lg btn-block" type="submit" <%= available === false ? 'disabled' : '' %>>Confirm booking</button>
+          <p class="muted small center">Free cancellation until the day before pick-up. Payment is taken at the counter.</p>
+        </form>
+      </aside>
+    </div>
+
+    <% if (related.length) { %>
+      <div class="section-head"><h2>Similar cars</h2></div>
+      <div class="car-grid">
+        <% related.forEach(function (c) { %><%- include('partials/car-card', { car: c }) %><% }) %>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<%- include('partials/foot') %>

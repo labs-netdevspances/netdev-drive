@@ -1,0 +1,32 @@
+<%
+  const params = new URLSearchParams();
+  if (typeof query !== 'undefined') Object.entries(query).forEach(([k, v]) => v && params.set(k, v));
+  const href = '/cars/' + car.id + (params.toString() ? '?' + params : '');
+  const unavailable = car.available === false;
+%>
+<article class="car-card<%= unavailable ? ' is-unavailable' : '' %>">
+  <a href="<%= href %>" class="car-card-media<%= car.photo ? ' has-photo' : '' %>" style="--tint: <%= car.color %>">
+    <span class="badge"><%= car.category %></span>
+    <% if (car.available === true) { %><span class="badge badge-ok">Available</span><% } %>
+    <% if (unavailable) { %><span class="badge badge-warn">Booked</span><% } %>
+    <%- include('car-image', { car }) %>
+  </a>
+  <div class="car-card-body">
+    <div class="car-card-title">
+      <h3><a href="<%= href %>"><%= car.make %> <%= car.model %></a></h3>
+      <span class="rating" title="<%= car.reviews %> reviews">★ <%= car.rating.toFixed(1) %></span>
+    </div>
+    <ul class="specs">
+      <li><%= car.seats %> seats</li>
+      <li><%= car.transmission %></li>
+      <li><%= car.fuel %></li>
+    </ul>
+    <div class="car-card-foot">
+      <div>
+        <span class="price"><%= money(car.dailyRate) %></span><span class="muted">/day</span>
+        <% if (car.quote) { %><div class="muted small"><%= money(car.quote.total) %> total · <%= car.quote.days %> days</div><% } %>
+      </div>
+      <a href="<%= href %>" class="btn btn-sm <%= unavailable ? 'btn-ghost' : 'btn-primary' %>"><%= unavailable ? 'View' : 'Select' %></a>
+    </div>
+  </div>
+</article>

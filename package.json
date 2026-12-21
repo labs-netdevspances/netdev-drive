@@ -1,0 +1,21 @@
+{
+  "name": "netdev-car-rental",
+  "version": "1.0.0",
+  "description": "Modern car rental web app used in the NetDevSpaces course on deploying Node.js apps to AWS.",
+  "main": "src/server.js",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20.12"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^5.3.0"
+  }
+}

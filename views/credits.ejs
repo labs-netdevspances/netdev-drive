@@ -1,0 +1,29 @@
+<%- include('partials/head') %>
+
+<section class="page-head">
+  <div class="container">
+    <h1>Photo credits</h1>
+    <p class="muted">Car photos come from <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a> and are used under the licenses below. They have been resized and compressed; no other changes were made. Thank you to the photographers!</p>
+  </div>
+</section>
+
+<section class="section tight">
+  <div class="container">
+    <div class="credits-grid">
+      <% cars.filter(function (c) { return c.photo; }).forEach(function (car) { %>
+        <figure class="card credit">
+          <img src="<%= car.photo.src %>" width="<%= car.photo.width %>" height="<%= car.photo.height %>" alt="<%= car.make %> <%= car.model %>" loading="lazy">
+          <figcaption>
+            <strong><%= car.make %> <%= car.model %></strong>
+            <span class="small">“<a href="<%= car.photo.source %>" target="_blank" rel="noopener"><%= car.photo.title %></a>”</span>
+            <span class="small muted">by <%= car.photo.author %> ·
+              <% if (car.photo.licenseUrl) { %><a href="<%= car.photo.licenseUrl %>" target="_blank" rel="noopener license"><%= car.photo.license %></a><% } else { %><%= car.photo.license %><% } %>
+            </span>
+          </figcaption>
+        </figure>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/foot') %>

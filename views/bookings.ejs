@@ -1,0 +1,67 @@
+<%- include('partials/head') %>
+
+<section class="page-head">
+  <div class="container">
+    <h1>Manage your booking</h1>
+    <p class="muted">Enter the reference from your confirmation and the email you booked with.</p>
+  </div>
+</section>
+
+<section class="section tight">
+  <div class="container narrow">
+    <% if (created) { %>
+      <div class="alert alert-ok big" role="status">
+        <strong>🎉 You’re booked!</strong> Your reference is <code><%= booking.reference %></code>. Keep it to manage your booking.
+      </div>
+    <% } %>
+    <% if (cancelled && booking.status === 'cancelled') { %>
+      <div class="alert alert-warn" role="status">Your booking has been cancelled.</div>
+    <% } %>
+
+    <% if (booking) { %>
+      <article class="card ticket">
+        <div class="ticket-media<%= car && car.photo ? ' has-photo' : '' %>" style="--tint: <%= car ? car.color : '#64748b' %>">
+          <% if (car) { %><%- include('partials/car-image', { car, suffix: '-ticket' }) %><% } %>
+        </div>
+        <div class="ticket-body">
+          <div class="ticket-head">
+            <div>
+              <span class="muted small">Reference</span>
+              <h2 class="mono"><%= booking.reference %></h2>
+            </div>
+            <span class="status status-<%= booking.status %>"><%= booking.status %></span>
+          </div>
+          <h3><%= booking.carName %></h3>
+          <div class="ticket-grid">
+            <div><span class="muted small">Pick-up</span><strong><%= formatDate(booking.pickup) %></strong></div>
+            <div><span class="muted small">Return</span><strong><%= formatDate(booking.dropoff) %></strong></div>
+            <div><span class="muted small">Location</span><strong><%= location ? location.name : booking.location %></strong></div>
+            <div><span class="muted small">Driver</span><strong><%= booking.customer.name %></strong></div>
+          </div>
+          <dl class="summary">
+            <div><dt><%= booking.price.days %> day(s) × <%= money(booking.price.dailyRate) %></dt><dd><%= money(booking.price.base) %></dd></div>
+            <% booking.price.extras.forEach(function (e) { %><div><dt><%= e.label %></dt><dd><%= money(e.total) %></dd></div><% }) %>
+            <div><dt>Tax</dt><dd><%= money(booking.price.tax) %></dd></div>
+            <div class="total"><dt>Total</dt><dd><%= money(booking.price.total) %></dd></div>
+          </dl>
+          <% if (canCancel) { %>
+            <form method="post" action="/bookings/<%= booking.reference %>/cancel" data-confirm="Cancel this booking?">
+              <input type="hidden" name="email" value="<%= booking.customer.email %>">
+              <button class="btn btn-danger" type="submit">Cancel booking</button>
+            </form>
+          <% } %>
+        </div>
+      </article>
+      <p class="center"><a href="/bookings">Look up another booking</a> · <a href="/cars">Book another car</a></p>
+    <% } else { %>
+      <form class="card lookup" method="get" action="/bookings">
+        <% if (error) { %><div class="alert alert-error" role="alert"><%= error %></div><% } %>
+        <label class="field"><span>Booking reference</span><input name="reference" value="<%= reference %>" placeholder="ND-XXXXXX" required class="mono"></label>
+        <label class="field"><span>Email</span><input type="email" name="email" value="<%= email %>" required></label>
+        <button class="btn btn-primary btn-block" type="submit">Find booking</button>
+      </form>
+    <% } %>
+  </div>
+</section>
+
+<%- include('partials/foot') %>

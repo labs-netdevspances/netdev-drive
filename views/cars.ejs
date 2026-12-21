@@ -1,0 +1,109 @@
+<%- include('partials/head') %>
+<%
+  const keep = { location: filters.location, pickup: filters.pickup, dropoff: filters.dropoff };
+  const loc = locations.find(function (l) { return l.id === filters.location; });
+%>
+<section class="page-head">
+  <div class="container">
+    <h1>Browse cars</h1>
+    <p class="muted">
+      <% if (dates.days) { %>
+        <%= results.filter(function (c) { return c.available; }).length %> of <%= results.length %> cars available
+        <%= loc ? 'at ' + loc.name : '' %> · <%= formatDate(dates.pickup) %> → <%= formatDate(dates.dropoff) %> (<%= dates.days %> day<%= dates.days === 1 ? '' : 's' %>)
+      <% } else { %>
+        <%= results.length %> cars. Add dates to check availability and see total prices.
+      <% } %>
+    </p>
+  </div>
+</section>
+
+<section class="section tight">
+  <div class="container browse">
+    <aside>
+      <form class="filters card" method="get" action="/cars" data-autosubmit data-date-range>
+        <h3>Your trip</h3>
+        <label class="field">
+          <span>Location</span>
+          <select name="location">
+            <option value="">Any location</option>
+            <% locations.forEach(function (l) { %><option value="<%= l.id %>" <%= l.id === filters.location ? 'selected' : '' %>><%= l.name %></option><% }) %>
+          </select>
+        </label>
+        <div class="field-row">
+          <label class="field"><span>Pick-up</span><input type="date" name="pickup" value="<%= filters.pickup %>"></label>
+          <label class="field"><span>Return</span><input type="date" name="dropoff" value="<%= filters.dropoff %>"></label>
+        </div>
+        <% if (dates.error) { %><p class="error-text"><%= dates.error %></p><% } %>
+
+        <h3>Filters</h3>
+        <label class="field">
+          <span>Category</span>
+          <select name="category">
+            <option value="">All categories</option>
+            <% categories.forEach(function (c) { %><option <%= c === filters.category ? 'selected' : '' %>><%= c %></option><% }) %>
+          </select>
+        </label>
+        <label class="field">
+          <span>Transmission</span>
+          <select name="transmission">
+            <option value="">Any</option>
+            <% ['Automatic', 'Manual'].forEach(function (t) { %><option <%= t === filters.transmission ? 'selected' : '' %>><%= t %></option><% }) %>
+          </select>
+        </label>
+        <label class="field">
+          <span>Minimum seats</span>
+          <select name="seats">
+            <option value="">Any</option>
+            <% [4, 5, 7, 8].forEach(function (n) { %><option value="<%= n %>" <%= n === filters.seats ? 'selected' : '' %>><%= n %>+</option><% }) %>
+          </select>
+        </label>
+        <label class="field">
+          <span>Max price / day: <output data-output-for="maxPrice"><%= filters.maxPrice && filters.maxPrice < 300 ? money(filters.maxPrice) : 'Any' %></output></span>
+          <input type="range" name="maxPrice" min="30" max="300" step="10" value="<%= filters.maxPrice || 300 %>">
+        </label>
+        <input type="hidden" name="sort" value="<%= filters.sort %>">
+        <div class="filter-actions">
+          <button class="btn btn-primary" type="submit">Apply</button>
+          <a class="btn btn-ghost" href="/cars">Reset</a>
+        </div>
+      </form>
+    </aside>
+
+    <div>
+      <div class="results-bar">
+        <div class="chips">
+          <% categories.forEach(function (c) {
+               const p = new URLSearchParams(Object.assign({}, keep, { category: c === filters.category ? '' : c }));
+               [...p.keys()].forEach(function (k) { if (!p.get(k)) p.delete(k); }); %>
+            <a class="chip <%= c === filters.category ? 'active' : '' %>" href="/cars?<%= p %>"><%= c %></a>
+          <% }) %>
+        </div>
+        <form method="get" action="/cars" data-autosubmit class="sort">
+          <% Object.entries(filters).forEach(function ([k, v]) { if (k !== 'sort' && v) { %><input type="hidden" name="<%= k %>" value="<%= v %>"><% } }) %>
+          <label><span class="muted small">Sort</span>
+            <select name="sort">
+              <option value="recommended" <%= filters.sort === 'recommended' ? 'selected' : '' %>>Recommended</option>
+              <option value="price-asc" <%= filters.sort === 'price-asc' ? 'selected' : '' %>>Price: low to high</option>
+              <option value="price-desc" <%= filters.sort === 'price-desc' ? 'selected' : '' %>>Price: high to low</option>
+              <option value="rating" <%= filters.sort === 'rating' ? 'selected' : '' %>>Top rated</option>
+            </select>
+          </label>
+        </form>
+      </div>
+
+      <% if (results.length) { %>
+        <div class="car-grid">
+          <% results.forEach(function (car) { %><%- include('partials/car-card', { car, query: keep }) %><% }) %>
+        </div>
+      <% } else { %>
+        <div class="empty card">
+          <h3>No cars match those filters</h3>
+          <p class="muted">Try a different category or a higher price limit.</p>
+          <a class="btn btn-primary" href="/cars">Clear filters</a>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/foot') %>

@@ -1,0 +1,50 @@
+<%- include('partials/head') %>
+
+<section class="page-head">
+  <div class="container">
+    <h1>System info</h1>
+    <p class="muted">Which server answered this request? Refresh behind a load balancer to watch the hostname change.</p>
+  </div>
+</section>
+
+<section class="section tight">
+  <div class="container sys-grid">
+    <div class="card">
+      <h3>Server</h3>
+      <dl class="kv">
+        <div><dt>Hostname</dt><dd class="mono"><%= info.hostname %></dd></div>
+        <div><dt>App version</dt><dd class="mono"><%= info.appVersion %></dd></div>
+        <div><dt>NODE_ENV</dt><dd class="mono"><%= info.nodeEnv %></dd></div>
+        <div><dt>Node.js</dt><dd class="mono"><%= info.nodeVersion %></dd></div>
+        <div><dt>Platform</dt><dd class="mono"><%= info.platform %></dd></div>
+        <div><dt>Port / PID</dt><dd class="mono"><%= info.port %> / <%= info.pid %></dd></div>
+        <div><dt>Started</dt><dd class="mono"><%= info.startedAt %></dd></div>
+        <div><dt>Uptime</dt><dd class="mono"><%= info.uptimeSeconds %>s</dd></div>
+        <div><dt>Memory (RSS)</dt><dd class="mono"><%= info.memoryMb %> MB of <%= info.totalMemoryMb %> MB</dd></div>
+        <div><dt>CPUs / load</dt><dd class="mono"><%= info.cpus %> / <%= info.loadAverage %></dd></div>
+        <div><dt>Bookings stored</dt><dd class="mono"><%= bookingsCount %></dd></div>
+      </dl>
+    </div>
+
+    <div class="card">
+      <h3>AWS</h3>
+      <% if (aws) { %>
+        <p class="muted small"><%= aws.source %></p>
+        <dl class="kv">
+          <% Object.entries(aws).forEach(function ([k, v]) { if (k !== 'source') { %>
+            <div><dt><%= k %></dt><dd class="mono"><%= v || '—' %></dd></div>
+          <% } }) %>
+        </dl>
+      <% } else { %>
+        <p class="muted">Not running on EC2 or ECS (or the metadata service isn’t reachable). Deploy the app to AWS and this panel fills in with the instance ID, availability zone and more.</p>
+      <% } %>
+
+      <h3>This request</h3>
+      <dl class="kv">
+        <% Object.entries(request).forEach(function ([k, v]) { %><div><dt><%= k %></dt><dd class="mono"><%= v %></dd></div><% }) %>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/foot') %>
