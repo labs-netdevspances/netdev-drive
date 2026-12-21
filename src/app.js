@@ -5,6 +5,7 @@ import config from './config.js';
 import { formatMoney } from './lib/rentals.js';
 import { formatDate } from './lib/dates.js';
 import { locations } from './data/catalog.js';
+import { isUnavailableError } from './store/errors.js';
 import webRoutes from './routes/web.js';
 import apiRoutes from './routes/api.js';
 
@@ -21,10 +22,10 @@ export function createApp(store) {
   // Health check for ALB target groups, Elastic Beanstalk, ECS and Docker.
   // Registered first so it stays fast and is not logged.
   app.get('/health', async (req, res) => {
-    const writable = await store.isWritable();
-    res.status(writable ? 200 : 503).json({
-      status: writable ? 'ok' : 'degraded',
-      storage: writable ? 'ok' : 'not writable',
+    const storage = await store.healthCheck();
+    res.status(storage.ok ? 200 : 503).json({
+      status: storage.ok ? 'ok' : 'degraded',
+      storage: { driver: store.driver, status: storage.ok ? 'ok' : storage.error },
       version: config.appVersion,
       hostname: os.hostname(),
       uptime: Math.round(process.uptime()),
@@ -80,8 +81,15 @@ export function createApp(store) {
 
   // eslint-disable-next-line no-unused-vars
   app.use((err, req, res, next) => {
+    const unavailable = isUnavailableError(err);
+    const status = unavailable ? 503 : err.status || err.statusCode || 500;
+    if (unavailable) {
+      console.error(`Database unavailable: ${err.code || err.message}`);
+      res.set('Retry-After', '10');
+      if (req.originalUrl.startsWith('/api')) return res.status(503).json({ error: 'Service temporarily unavailable' });
+      return res.status(503).render('error', { title: 'We’ll be right back', status: 503, detail: null });
+    }
     console.error(err);
-    const status = err.status || err.statusCode || 500;
     if (req.originalUrl.startsWith('/api')) {
       return res.status(status).json({ error: status === 500 ? 'Internal server error' : err.message });
     }

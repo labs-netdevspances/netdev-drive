@@ -20,6 +20,25 @@ const env = process.env;
 const bool = (value, fallback) =>
   value === undefined ? fallback : ['1', 'true', 'yes', 'on'].includes(String(value).toLowerCase());
 
+// ---- Database (optional) ----
+// Set DATABASE_URL=postgres://user:pass@host:5432/dbname, or the standard
+// PGHOST / PGPORT / PGUSER / PGPASSWORD / PGDATABASE variables
+// (handy on ECS, where each value can come from Secrets Manager).
+const databaseUrl = env.DATABASE_URL || '';
+let databaseHost = env.PGHOST || '';
+if (databaseUrl) {
+  try {
+    databaseHost = new URL(databaseUrl).hostname;
+  } catch {
+    throw new Error('DATABASE_URL is not a valid URL (expected postgres://user:password@host:5432/dbname)');
+  }
+}
+const LOCAL_HOSTS = ['localhost', '127.0.0.1', '::1', '[::1]', 'db', 'postgres'];
+const databaseSsl = (env.DATABASE_SSL || (LOCAL_HOSTS.includes(databaseHost) ? 'off' : 'require')).toLowerCase();
+if (!['off', 'require', 'verify'].includes(databaseSsl)) {
+  throw new Error(`DATABASE_SSL must be off, require or verify (got "${env.DATABASE_SSL}")`);
+}
+
 const config = {
   rootDir,
   nodeEnv: env.NODE_ENV || 'development',
@@ -36,6 +55,20 @@ const config = {
   logRequests: bool(env.LOG_REQUESTS, true),
   currency: env.CURRENCY || 'USD',
   taxRate: Number.parseFloat(env.TAX_RATE ?? '0.1'),
+  database: {
+    enabled: Boolean(databaseUrl || databaseHost),
+    url: databaseUrl,
+    host: databaseHost,
+    // off: no encryption (local) · require: encrypted (default for remote hosts such as RDS)
+    // verify: encrypted + check the certificate against DATABASE_SSL_CA
+    ssl: databaseSsl,
+    sslCa: env.DATABASE_SSL_CA || '',
+    poolMax: Number.parseInt(env.DATABASE_POOL_MAX, 10) || 10,
+    // Create/update tables when the app starts. Set false to run `npm run db:migrate` yourself.
+    migrateOnStart: bool(env.DATABASE_MIGRATE, true),
+    // How many times to try reaching the database at start-up before exiting.
+    connectRetries: Math.max(1, Number.parseInt(env.DATABASE_CONNECT_RETRIES, 10) || 6),
+  },
 };
 
 export default config;

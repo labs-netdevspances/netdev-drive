@@ -1,0 +1,40 @@
+# Run the app with PostgreSQL locally:
+#   docker compose up --build        -> http://localhost:3000
+#   docker compose up -d db          -> only the database, for `npm run dev`
+#                                       with DATABASE_URL=postgres://drive:drive@localhost:5432/drive
+#   docker compose down -v           -> stop and delete the database volume
+#
+# This mirrors the AWS setup: the app container talks to a separate database
+# (Amazon RDS in production) using DATABASE_URL.
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: drive
+      POSTGRES_PASSWORD: drive   # local only: on AWS use Secrets Manager
+      POSTGRES_DB: drive
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U drive -d drive"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://drive:drive@db:5432/drive
+      APP_VERSION: ${APP_VERSION:-1.0.0}
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

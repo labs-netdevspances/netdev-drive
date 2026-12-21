@@ -325,3 +325,7 @@ figure { margin: 0; }
   .no-js .nav-links { overflow-x: auto; }
   .no-js .nav-links span { display: none; }
 }
+
+.storage-pill { display: inline-block; font-weight: 700; font-size: .78rem; padding: .2rem .6rem; border-radius: 999px; }
+.storage-pg { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+.storage-json { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }

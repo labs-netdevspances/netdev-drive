@@ -21,8 +21,8 @@ export default function apiRoutes(store) {
 
   router.get('/meta', (req, res) => res.json({ locations, categories, extras }));
 
-  router.get('/cars', (req, res) => {
-    const { filters, dates, results } = searchCars(store, req.query);
+  router.get('/cars', async (req, res) => {
+    const { filters, dates, results } = await searchCars(store, req.query);
     if (dates.error) return res.status(400).json({ error: dates.error });
     res.json({ filters, count: results.length, cars: results });
   });
@@ -33,18 +33,14 @@ export default function apiRoutes(store) {
     res.json(car);
   });
 
-  router.post('/bookings', async (req, res, next) => {
-    try {
-      const result = await createBooking(store, req.body);
-      if (result.errors) return res.status(422).json({ errors: result.errors });
-      res.status(201).location(`/api/bookings/${result.booking.reference}`).json(result.booking);
-    } catch (err) {
-      next(err);
-    }
+  router.post('/bookings', async (req, res) => {
+    const result = await createBooking(store, req.body);
+    if (result.errors) return res.status(422).json({ errors: result.errors });
+    res.status(201).location(`/api/bookings/${result.booking.reference}`).json(result.booking);
   });
 
-  router.get('/bookings/:reference', (req, res) => {
-    const booking = findBooking(store, req.params.reference, req.query.email);
+  router.get('/bookings/:reference', async (req, res) => {
+    const booking = await findBooking(store, req.params.reference, req.query.email);
     if (!booking) return res.status(404).json({ error: 'Booking not found' });
     res.json(booking);
   });

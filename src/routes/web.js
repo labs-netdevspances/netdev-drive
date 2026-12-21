@@ -23,12 +23,12 @@ export default function webRoutes(store) {
     });
   });
 
-  router.get('/cars', (req, res) => {
-    const { filters, dates, results } = searchCars(store, req.query);
+  router.get('/cars', async (req, res) => {
+    const { filters, dates, results } = await searchCars(store, req.query);
     res.render('cars', { title: 'Browse cars', filters, dates, results, categories });
   });
 
-  router.get('/cars/:id', (req, res, next) => {
+  router.get('/cars/:id', async (req, res, next) => {
     const car = findCar(req.params.id);
     if (!car) return next();
     const values = {
@@ -37,31 +37,28 @@ export default function webRoutes(store) {
       dropoff: req.query.dropoff || addDays(todayISO(), 4),
       extras: [],
     };
-    renderCar(res, car, values);
+    await renderCar(res, car, values);
   });
 
-  router.post('/bookings', async (req, res, next) => {
-    try {
-      const result = await createBooking(store, req.body);
-      if (result.errors) {
-        const car = findCar(result.values.carId);
-        if (!car) return res.redirect(303, '/cars');
-        return renderCar(res.status(422), car, result.values, result.errors);
-      }
-      const { reference, customer } = result.booking;
-      const qs = new URLSearchParams({ reference, email: customer.email, created: '1' });
-      res.redirect(303, `/bookings?${qs}`);
-    } catch (err) {
-      next(err);
+  // Express 5 sends errors thrown in async handlers to the error handler for us.
+  router.post('/bookings', async (req, res) => {
+    const result = await createBooking(store, req.body);
+    if (result.errors) {
+      const car = findCar(result.values.carId);
+      if (!car) return res.redirect(303, '/cars');
+      return renderCar(res.status(422), car, result.values, result.errors);
     }
+    const { reference, customer } = result.booking;
+    const qs = new URLSearchParams({ reference, email: customer.email, created: '1' });
+    res.redirect(303, `/bookings?${qs}`);
   });
 
-  router.get('/bookings', (req, res) => {
+  router.get('/bookings', async (req, res) => {
     const { reference = '', email = '' } = req.query;
     let booking = null;
     let error = null;
     if (reference || email) {
-      booking = findBooking(store, reference, email);
+      booking = await findBooking(store, reference, email);
       if (!booking) error = 'We couldn’t find a booking with that reference and email.';
     }
     res.render('bookings', {
@@ -78,26 +75,29 @@ export default function webRoutes(store) {
     });
   });
 
-  router.post('/bookings/:reference/cancel', async (req, res, next) => {
-    try {
-      const booking = findBooking(store, req.params.reference, req.body.email);
-      if (booking && canCancel(booking)) await store.update(booking.reference, { status: 'cancelled' });
-      const qs = new URLSearchParams({
-        reference: req.params.reference, email: req.body.email || '', cancelled: '1',
-      });
-      res.redirect(303, `/bookings?${qs}`);
-    } catch (err) {
-      next(err);
-    }
+  router.post('/bookings/:reference/cancel', async (req, res) => {
+    const booking = await findBooking(store, req.params.reference, req.body.email);
+    if (booking && canCancel(booking)) await store.setStatus(booking.reference, 'cancelled');
+    const qs = new URLSearchParams({
+      reference: req.params.reference, email: req.body.email || '', cancelled: '1',
+    });
+    res.redirect(303, `/bookings?${qs}`);
   });
 
   router.get('/credits', (req, res) => res.render('credits', { title: 'Photo credits', cars }));
 
   router.get('/system', async (req, res) => {
+    const [aws, storage, bookingsCount] = await Promise.all([
+      awsMetadata(),
+      store.describe().catch((err) => ({ driver: store.driver, details: { Error: err.message } })),
+      store.count().catch(() => '—'),
+    ]);
     res.render('system', {
       title: 'System info',
       info: serverInfo(),
-      aws: await awsMetadata(),
+      aws,
+      storage,
+      bookingsCount,
       request: {
         'Client IP': req.ip,
         Protocol: req.protocol,
@@ -105,18 +105,16 @@ export default function webRoutes(store) {
         'X-Forwarded-For': req.get('x-forwarded-for') || '—',
         'User agent': req.get('user-agent') || '—',
       },
-      bookingsCount: store.all().length,
     });
   });
 
-  function renderCar(res, car, values, errors = {}) {
+  async function renderCar(res, car, values, errors = {}) {
     const dates = checkDates(values.pickup, values.dropoff);
-    const available = dates.days ? isAvailable(store, car.id, dates.pickup, dates.dropoff) : null;
-    const upcoming = store
-      .forCar(car.id)
-      .filter((b) => b.dropoff > todayISO())
-      .sort((a, b) => a.pickup.localeCompare(b.pickup))
-      .slice(0, 5);
+    const [available, bookings] = await Promise.all([
+      dates.days ? isAvailable(store, car.id, dates.pickup, dates.dropoff) : null,
+      store.forCar(car.id),
+    ]);
+    const upcoming = bookings.filter((b) => b.dropoff > todayISO()).slice(0, 5);
     res.render('car', {
       title: `${car.make} ${car.model}`,
       car,

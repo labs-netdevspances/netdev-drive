@@ -6,8 +6,9 @@ module.exports = {
     {
       name: 'car-rental',
       script: 'src/server.js',
-      // "max" runs one process per CPU core. Keep 1 while bookings are stored
-      // in a local JSON file, so processes don't overwrite each other's data.
+      // With the JSON file store, keep ONE process (they would overwrite each
+      // other's file). With PostgreSQL (DATABASE_URL set) you can use
+      // instances: 'max' and exec_mode: 'cluster' for one process per CPU core.
       instances: 1,
       exec_mode: 'fork',
       max_memory_restart: '300M',

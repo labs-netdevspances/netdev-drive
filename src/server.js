@@ -1,14 +1,27 @@
 import config from './config.js';
 import { createApp } from './app.js';
-import { BookingStore } from './lib/store.js';
+import { createStore } from './store/index.js';
+import { describeError } from './store/errors.js';
 
-const store = await new BookingStore(config.dataDir).init();
+let store;
+try {
+  store = await createStore(config);
+} catch (err) {
+  console.error(`✖ Could not open bookings storage: ${describeError(err)}`);
+  if (config.database.enabled) {
+    console.error('  Check DATABASE_URL (or PG* variables), that the database is running, and that');
+    console.error('  its security group allows this server on port 5432. For RDS, also check DATABASE_SSL.');
+  }
+  process.exit(1);
+}
 const app = createApp(store);
 
 const server = app.listen(config.port, config.host, () => {
   console.log(`🚗 ${config.appName} v${config.appVersion} (${config.nodeEnv})`);
   console.log(`   Listening on http://${config.host}:${config.port}`);
-  console.log(`   Bookings file: ${store.file}`);
+  console.log(store.driver === 'postgres'
+    ? `   Bookings: PostgreSQL at ${config.database.host || '(PGHOST)'} (ssl: ${config.database.ssl})`
+    : `   Bookings: JSON file ${store.file}`);
 });
 
 // Keep idle connections open longer than the ALB idle timeout (60s)
@@ -24,7 +37,7 @@ function shutdown(signal) {
   shuttingDown = true;
   console.log(`${signal} received – shutting down gracefully…`);
   server.close(async () => {
-    await store.flush();
+    await store.close();
     console.log('Server closed. Bye!');
     process.exit(0);
   });
