@@ -1,5 +1,7 @@
 # NetDev Drive: car rental app (Node.js)
 
+[![CI](https://github.com/labs-netdevspances/netdev-drive/actions/workflows/ci.yml/badge.svg)](https://github.com/labs-netdevspances/netdev-drive/actions/workflows/ci.yml)
+
 A modern, self-contained car rental web app from [netdevspaces.com](https://netdevspaces.com), built for practising **deploying a Node.js app to AWS**.
 
 - Browse and filter 12 cars, check availability for your dates and see live prices
@@ -27,6 +29,8 @@ Open http://localhost:3000.
 ```bash
 npm test                  # runs the built-in Node test runner
 ```
+
+GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the tests on Node 22 and 24 for every push to `main` and every pull request. It then builds the Docker image and checks that the container answers `/health`.
 
 ## Project layout
 

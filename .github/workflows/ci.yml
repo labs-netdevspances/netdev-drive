@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test (Node ${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [22.x, 24.x]
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+  docker:
+    name: Docker image builds and is healthy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: test
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build image
+        run: docker build -t netdev-drive:ci .
+
+      - name: Start container and check /health
+        run: |
+          docker run -d --name app -p 3000:3000 netdev-drive:ci
+          for i in $(seq 1 20); do
+            if curl -fsS http://localhost:3000/health; then echo; exit 0; fi
+            sleep 1
+          done
+          echo "App did not become healthy"; docker logs app; exit 1
+
+      - name: Stop container
+        if: always()
+        run: docker rm -f app || true
