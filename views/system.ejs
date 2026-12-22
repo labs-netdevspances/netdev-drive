@@ -22,8 +22,17 @@
         <div><dt>Uptime</dt><dd class="mono"><%= info.uptimeSeconds %>s</dd></div>
         <div><dt>Memory (RSS)</dt><dd class="mono"><%= info.memoryMb %> MB of <%= info.totalMemoryMb %> MB</dd></div>
         <div><dt>CPUs / load</dt><dd class="mono"><%= info.cpus %> / <%= info.loadAverage %></dd></div>
+      </dl>
+
+      <h3>Storage</h3>
+      <p class="muted small"><span class="storage-pill storage-<%= storage.driver === 'PostgreSQL' ? 'pg' : 'json' %>"><%= storage.driver %></span></p>
+      <dl class="kv">
+        <% Object.entries(storage.details).forEach(function ([k, v]) { %><div><dt><%= k %></dt><dd class="mono"><%= v %></dd></div><% }) %>
         <div><dt>Bookings stored</dt><dd class="mono"><%= bookingsCount %></dd></div>
       </dl>
+      <% if (storage.driver !== 'PostgreSQL') { %>
+        <p class="muted small">Set <code>DATABASE_URL</code> to store bookings in PostgreSQL (e.g. Amazon RDS) so every server shares them.</p>
+      <% } %>
     </div>
 
     <div class="card">

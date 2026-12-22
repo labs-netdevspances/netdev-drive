@@ -2,6 +2,7 @@ import { randomInt } from 'node:crypto';
 import config from '../config.js';
 import { cars, extras, findCar, findLocation } from '../data/catalog.js';
 import { addDays, daysBetween, parseDate, rangesOverlap, todayISO } from './dates.js';
+import { BookingConflictError, DuplicateReferenceError } from '../store/index.js';
 
 export const MAX_RENTAL_DAYS = 30;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -48,10 +49,9 @@ export function checkDates(pickup, dropoff) {
   return { pickup, dropoff, days };
 }
 
-export function isAvailable(store, carId, pickup, dropoff, ignoreReference) {
-  return !store
-    .forCar(carId)
-    .some((b) => b.reference !== ignoreReference && rangesOverlap(pickup, dropoff, b.pickup, b.dropoff));
+export async function isAvailable(store, carId, pickup, dropoff) {
+  const bookings = await store.forCar(carId);
+  return !bookings.some((b) => rangesOverlap(pickup, dropoff, b.pickup, b.dropoff));
 }
 
 const SORTS = {
@@ -61,7 +61,7 @@ const SORTS = {
   rating: (a, b) => b.rating - a.rating || b.reviews - a.reviews,
 };
 
-export function searchCars(store, query = {}) {
+export async function searchCars(store, query = {}) {
   const filters = {
     location: findLocation(query.location) ? query.location : '',
     pickup: query.pickup || '',
@@ -73,6 +73,7 @@ export function searchCars(store, query = {}) {
     sort: SORTS[query.sort] ? query.sort : 'recommended',
   };
   const dates = checkDates(filters.pickup, filters.dropoff);
+  const booked = dates.days ? await store.bookedCarIds(dates.pickup, dates.dropoff) : null;
 
   let results = cars.filter(
     (car) =>
@@ -87,7 +88,7 @@ export function searchCars(store, query = {}) {
       if (!dates.days) return { ...car };
       return {
         ...car,
-        available: isAvailable(store, car.id, dates.pickup, dates.dropoff),
+        available: !booked.has(car.id),
         quote: quote(car, dates.days),
       };
     })
@@ -98,13 +99,11 @@ export function searchCars(store, query = {}) {
 
 // ---------- bookings ----------
 
-function newReference(store) {
+const CONFLICT = 'Sorry, this car is already booked for some of those dates.';
+
+function newReference() {
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O/1/I confusion
-  let ref;
-  do {
-    ref = 'ND-' + Array.from({ length: 6 }, () => alphabet[randomInt(alphabet.length)]).join('');
-  } while (store.findByReference(ref));
-  return ref;
+  return 'ND-' + Array.from({ length: 6 }, () => alphabet[randomInt(alphabet.length)]).join('');
 }
 
 const asArray = (value) => (value === undefined ? [] : Array.isArray(value) ? value : [value]);
@@ -134,15 +133,15 @@ export async function createBooking(store, input = {}) {
   if (values.name.length < 2) errors.name = 'Please enter your full name.';
   if (!EMAIL.test(values.email)) errors.email = 'Please enter a valid email address.';
 
-  if (car && dates.days && !isAvailable(store, car.id, dates.pickup, dates.dropoff)) {
-    errors.dates = 'Sorry, this car is already booked for some of those dates.';
+  if (car && dates.days && !(await isAvailable(store, car.id, dates.pickup, dates.dropoff))) {
+    errors.dates = CONFLICT;
   }
 
   if (Object.keys(errors).length) return { errors, values };
 
   const now = new Date().toISOString();
   const booking = {
-    reference: newReference(store),
+    reference: newReference(),
     status: 'confirmed',
     carId: car.id,
     carName: `${car.make} ${car.model}`,
@@ -155,12 +154,27 @@ export async function createBooking(store, input = {}) {
     createdAt: now,
     updatedAt: now,
   };
-  await store.add(booking);
-  return { booking };
+
+  // The availability check above gives a friendly message, but two people can
+  // still click "Book" at the same moment. The store has the final say: it
+  // throws BookingConflictError if the dates were taken in the meantime.
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await store.add(booking);
+      return { booking };
+    } catch (err) {
+      if (err instanceof BookingConflictError) return { errors: { dates: CONFLICT }, values };
+      if (err instanceof DuplicateReferenceError && attempt < 5) {
+        booking.reference = newReference();
+        continue;
+      }
+      throw err;
+    }
+  }
 }
 
-export function findBooking(store, reference, email) {
-  const booking = store.findByReference(reference);
+export async function findBooking(store, reference, email) {
+  const booking = await store.findByReference(reference);
   if (!booking || booking.customer.email !== String(email || '').trim().toLowerCase()) return null;
   return booking;
 }

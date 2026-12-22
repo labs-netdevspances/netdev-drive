@@ -36,26 +36,66 @@ jobs:
       - name: Run tests
         run: npm test
 
-  docker:
-    name: Docker image builds and is healthy
+  test-postgres:
+    name: Test with PostgreSQL 17
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    needs: test
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: drive
+          POSTGRES_PASSWORD: drive
+          POSTGRES_DB: drive_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U drive -d drive_test"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgres://drive:drive@localhost:5432/drive_test
     steps:
       - uses: actions/checkout@v5
 
-      - name: Build image
-        run: docker build -t netdev-drive:ci .
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24.x
+          cache: npm
 
-      - name: Start container and check /health
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests against PostgreSQL
+        run: npm test
+
+  docker:
+    name: Docker Compose stack is healthy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: [test, test-postgres]
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build and start app + PostgreSQL
+        run: docker compose up -d --build --wait
+
+      - name: Check /health reports PostgreSQL
         run: |
-          docker run -d --name app -p 3000:3000 netdev-drive:ci
-          for i in $(seq 1 20); do
-            if curl -fsS http://localhost:3000/health; then echo; exit 0; fi
-            sleep 1
-          done
-          echo "App did not become healthy"; docker logs app; exit 1
+          curl -fsS http://localhost:3000/health | tee health.json
+          grep -q '"driver":"postgres"' health.json
 
-      - name: Stop container
+      - name: Make a booking through the API
+        run: |
+          curl -fsS -X POST http://localhost:3000/api/bookings \
+            -H 'content-type: application/json' \
+            -d "{\"carId\":\"tesla-model-3\",\"location\":\"sea\",\"pickup\":\"$(date -d '+10 days' +%F)\",\"dropoff\":\"$(date -d '+13 days' +%F)\",\"name\":\"CI\",\"email\":\"ci@example.com\"}"
+
+      - name: Show logs
         if: always()
-        run: docker rm -f app || true
+        run: docker compose logs
+
+      - name: Stop
+        if: always()
+        run: docker compose down -v

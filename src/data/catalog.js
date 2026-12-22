@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 
 // Static catalog data. Cars and locations rarely change, so they live in code.
-// Bookings are dynamic and are kept by src/lib/store.js.
+// Bookings are dynamic and are kept by a store in src/store/ (JSON file or PostgreSQL).
 
 export const locations = [
   { id: 'jfk', name: 'New York – JFK Airport', city: 'New York' },

@@ -4,21 +4,30 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-// Use a throwaway data directory and quiet logs for tests.
+// Storage for the tests:
+//   npm test                                         -> JSON file in a temp folder
+//   TEST_DATABASE_URL=postgres://... npm test        -> PostgreSQL (the bookings table is EMPTIED)
+// DATABASE_URL / PGHOST are set explicitly (to '' if unused) so values in a
+// local .env file can never point the tests at a real database.
 const dataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'car-rental-test-'));
 process.env.DATA_DIR = dataDir;
+process.env.DATABASE_URL = process.env.TEST_DATABASE_URL || '';
+process.env.PGHOST = '';
 process.env.LOG_REQUESTS = 'false';
 process.env.AWS_METADATA = 'false';
 
+const { default: config } = await import('../src/config.js');
 const { createApp } = await import('../src/app.js');
-const { BookingStore } = await import('../src/lib/store.js');
+const { createStore } = await import('../src/store/index.js');
 const { addDays, todayISO } = await import('../src/lib/dates.js');
 
 let server;
 let base;
+let store;
 
 before(async () => {
-  const store = await new BookingStore(dataDir).init();
+  store = await createStore(config);
+  if (store.driver === 'postgres') await store.pool.query('TRUNCATE bookings');
   server = createApp(store).listen(0);
   await new Promise((resolve) => server.once('listening', resolve));
   base = `http://127.0.0.1:${server.address().port}`;
@@ -26,7 +35,12 @@ before(async () => {
 
 after(async () => {
   await new Promise((resolve) => server.close(resolve));
+  await store.close();
   await fs.rm(dataDir, { recursive: true, force: true });
+});
+
+test(`uses the expected store (${process.env.TEST_DATABASE_URL ? 'postgres' : 'json'})`, () => {
+  assert.equal(store.driver, process.env.TEST_DATABASE_URL ? 'postgres' : 'json');
 });
 
 const pickup = addDays(todayISO(), 10);
@@ -101,8 +115,44 @@ test('booking flow: create, look up, prevent double booking', async () => {
   const backToBack = await post({ ...payload, pickup: dropoff, dropoff: addDays(dropoff, 2) });
   assert.equal(backToBack.status, 201);
 
-  const saved = JSON.parse(await fs.readFile(path.join(dataDir, 'bookings.json'), 'utf8'));
-  assert.equal(saved.length, 2);
+  assert.equal(await store.count(), 2);
+});
+
+test('simultaneous bookings for the same dates: exactly one wins', async () => {
+  const body = JSON.stringify({
+    carId: 'chrysler-pacifica', location: 'aus', pickup, dropoff, name: 'Racer', email: 'race@example.com',
+  });
+  const responses = await Promise.all(
+    Array.from({ length: 8 }, () =>
+      fetch(`${base}/api/bookings`, { method: 'POST', headers: { 'content-type': 'application/json' }, body })),
+  );
+  const statuses = responses.map((r) => r.status).sort();
+  assert.deepEqual(statuses, [201, 422, 422, 422, 422, 422, 422, 422]);
+});
+
+test('cancelling a booking frees the dates', async () => {
+  const payload = { carId: 'hyundai-sonata', location: 'chi', pickup, dropoff, name: 'Alan Turing', email: 'alan@example.com' };
+  const post = () =>
+    fetch(`${base}/api/bookings`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
+
+  const { reference } = await (await post()).json();
+  assert.equal((await post()).status, 422);
+
+  const cancel = await fetch(`${base}/bookings/${reference}/cancel`, {
+    method: 'POST', body: new URLSearchParams({ email: 'alan@example.com' }), redirect: 'manual',
+  });
+  assert.equal(cancel.status, 303);
+  const cancelled = await (await fetch(`${base}/api/bookings/${reference}?email=alan@example.com`)).json();
+  assert.equal(cancelled.status, 'cancelled');
+
+  assert.equal((await post()).status, 201);
+});
+
+test('search marks booked cars as unavailable', async () => {
+  const res = await fetch(`${base}/api/cars?pickup=${pickup}&dropoff=${dropoff}`);
+  const { cars } = await res.json();
+  assert.equal(cars.find((c) => c.id === 'toyota-rav4').available, false);
+  assert.equal(cars.find((c) => c.id === 'porsche-911').available, true);
 });
 
 test('HTML booking form redirects to confirmation', async () => {
