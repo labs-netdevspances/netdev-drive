@@ -131,6 +131,8 @@ curl -s -X POST localhost:3000/api/bookings -H 'content-type: application/json' 
 
 ## Deploying to AWS
 
+> 📘 **Step-by-step lab guide:** [docs/deploy-aws.md](docs/deploy-aws.md) walks through **EC2 + RDS** and **Elastic Beanstalk + RDS** from an empty account to a working app, with troubleshooting and clean-up.
+
 The app already does the things AWS expects:
 
 - reads `PORT` from the environment
